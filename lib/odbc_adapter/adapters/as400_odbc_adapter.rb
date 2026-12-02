@@ -254,6 +254,14 @@ module ODBCAdapter
         name.to_s
       end
 
+      def remove_index(table_name, column_name = nil, **options)
+        return if options[:if_exists] && !index_exists?(table_name, column_name, **options)
+
+        index_name = index_name_for_remove(table_name, column_name, options)
+
+        execute "DROP INDEX #{quote_column_name(index_name)}"
+      end
+
       # type cast values from DB
       # we cast decimal and numeric to BigDecimal, when having a scale > 0 or a size that does not fit in an int
       def dbms_type_cast(columns, values)
