@@ -250,6 +250,10 @@ module ODBCAdapter
         true
       end
 
+      def supports_ddl_transactions?
+        true
+      end
+
       def quote_column_name(name)
         name.to_s
       end
@@ -269,7 +273,9 @@ module ODBCAdapter
         values.each do |row|
           row.each_index do |idx|
             val = row[idx]
-            if [ODBC::SQL_DECIMAL, ODBC::SQL_NUMERIC].include?(columns[idx].type)
+            if val.nil?
+              row[idx] = nil
+            elsif [ODBC::SQL_DECIMAL, ODBC::SQL_NUMERIC].include?(columns[idx].type)
               if columns[idx].scale == 0 and columns[idx].precision < 10
                 row[idx] = val.to_i
               else
